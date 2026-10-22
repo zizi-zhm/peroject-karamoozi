@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="برنامه مدیریت کارهای روزانه با امکان جست‌وجو، فیلتر و ذخیره‌سازی اطلاعات">
+  <title>کارینو | مدیریت کارها</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">برنامه مدیریت کارها</p>
+        <h1>کارینو</h1>
+        <p>کارهایت را ثبت کن و با خیال راحت پیش برو.</p>
+      </div>
+      <div class="date-card" aria-label="تاریخ امروز">
+        <span id="current-day"></span>
+        <strong id="current-date"></strong>
+      </div>
+    </header>
+
+    <section class="panel form-panel" aria-labelledby="form-title">
+      <div class="section-title">
+        <div class="section-icon" aria-hidden="true">＋</div>
+        <div>
+          <h2 id="form-title">افزودن کار جدید</h2>
+          <p id="form-description">مشخصات کار را وارد کن.</p>
+        </div>
+      </div>
+
+      <form id="task-form" novalidate>
+        <input type="hidden" id="editing-id">
+        <div class="form-grid">
+          <div class="field field-wide">
+            <label for="task-title">عنوان کار <span aria-hidden="true">*</span></label>
+            <input id="task-title" name="title" type="text" maxlength="80" placeholder="مثلاً مطالعه فصل سوم" autocomplete="off" aria-describedby="title-error">
+            <small class="error-message" id="title-error" aria-live="polite"></small>
+          </div>
+
+          <div class="field">
+            <label for="task-category">دسته‌بندی</label>
+            <select id="task-category" name="category">
+              <option value="شخصی">شخصی</option>
+              <option value="درسی">درسی</option>
+              <option value="کاری">کاری</option>
+              <option value="خرید">خرید</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="task-priority">اولویت</label>
+            <select id="task-priority" name="priority">
+              <option value="low">کم</option>
+              <option value="medium" selected>متوسط</option>
+              <option value="high">زیاد</option>
+            </select>
+          </div>
+
+          <div class="field field-wide">
+            <label for="task-description">توضیحات <span class="optional">(اختیاری)</span></label>
+            <textarea id="task-description" name="description" maxlength="240" rows="3" placeholder="جزئیات کوتاهی درباره این کار بنویس..."></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="button button-primary" id="submit-button" type="submit">افزودن کار</button>
+          <button class="button button-ghost hidden" id="cancel-edit" type="button">لغو ویرایش</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="stats" aria-label="آمار کارها">
+      <article><span class="stat-icon total" aria-hidden="true">≡</span><div><strong id="total-count">۰</strong><span>کل کارها</span></div></article>
+      <article><span class="stat-icon pending" aria-hidden="true">◷</span><div><strong id="pending-count">۰</strong><span>در انتظار</span></div></article>
+      <article><span class="stat-icon completed" aria-hidden="true">✓</span><div><strong id="completed-count">۰</strong><span>انجام شده</span></div></article>
+    </section>
+
+    <section class="panel tasks-panel" aria-labelledby="tasks-title">
+      <div class="tasks-heading">
+        <div>
+          <h2 id="tasks-title">فهرست کارها</h2>
+          <p>کارهای ثبت‌شده را مدیریت کن.</p>
+        </div>
+        <button class="button button-danger hidden" id="clear-completed" type="button">حذف انجام‌شده‌ها</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <label class="visually-hidden" for="search-input">جست‌وجوی کارها</label>
+          <input id="search-input" type="search" placeholder="جست‌وجو در عنوان یا توضیحات...">
+        </div>
+        <label class="visually-hidden" for="category-filter">فیلتر دسته‌بندی</label>
+        <select id="category-filter">
+          <option value="all">همه دسته‌ها</option>
+          <option value="شخصی">شخصی</option>
+          <option value="درسی">درسی</option>
+          <option value="کاری">کاری</option>
+          <option value="خرید">خرید</option>
+        </select>
+      </div>
+
+      <div class="filter-tabs" role="group" aria-label="فیلتر وضعیت">
+        <button class="filter-button active" type="button" data-filter="all" aria-pressed="true">همه</button>
+        <button class="filter-button" type="button" data-filter="pending" aria-pressed="false">در انتظار</button>
+        <button class="filter-button" type="button" data-filter="completed" aria-pressed="false">انجام شده</button>
+      </div>
+
+      <ul id="task-list" class="task-list" aria-live="polite"></ul>
+
+      <div id="empty-state" class="empty-state hidden">
+        <span aria-hidden="true">✓</span>
+        <h3 id="empty-title">هنوز کاری ثبت نشده!</h3>
+        <p id="empty-text">اولین کارت را از فرم بالا اضافه کن.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
