@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="شاپینو؛ فروشگاه آنلاین فارسی با جست‌وجو، فیلتر و سبد خرید">
+  <meta name="theme-color" content="#18392b">
+  <title>شاپینو | انتخاب‌های خوب، ساده‌تر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#products">رفتن به محصولات</a>
+  <header class="site-header">
+    <div class="announcement">ارسال رایگان برای سفارش‌های بالای ۲ میلیون تومان</div>
+    <nav class="nav container" aria-label="منوی اصلی">
+      <a class="brand" href="#" aria-label="صفحه اصلی شاپینو"><span>شاپ</span>ینو<span class="brand-dot">.</span></a>
+      <div class="nav-links">
+        <a href="#products">فروشگاه</a><a href="#benefits">چرا شاپینو؟</a><a href="#newsletter">خبرنامه</a>
+      </div>
+      <button class="cart-button" id="cart-open" type="button" aria-label="باز کردن سبد خرید">
+        <span aria-hidden="true">کیف خرید</span><strong id="cart-count">۰</strong>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div class="hero-copy">
+        <p class="eyebrow">کالکشن تازه‌ی ۲۰۲۶</p>
+        <h1>انتخاب‌های خوب،<br><em>ساده‌تر از همیشه.</em></h1>
+        <p class="hero-text">از وسایل روزمره تا انتخاب‌های خاص؛ محصولاتی که دوستشان داری را یک‌جا پیدا کن.</p>
+        <a class="primary-button" href="#products">مشاهده محصولات</a>
+        <div class="hero-stats" aria-label="آمار فروشگاه">
+          <div><strong>+۱۲۰</strong><span>محصول منتخب</span></div>
+          <div><strong>۴.۸</strong><span>رضایت مشتریان</span></div>
+          <div><strong>۷ روز</strong><span>ضمانت بازگشت</span></div>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="sun"></div><div class="leaf leaf-one"></div><div class="leaf leaf-two"></div>
+        <div class="hero-card"><span>انتخاب هفته</span><strong>کیف سبز مینیمال</strong><small>سادگی، همیشه ماندگار است.</small></div>
+        <div class="floating-badge">محبوب‌ترین<br><strong>انتخاب</strong></div>
+      </div>
+    </section>
+
+    <section class="benefits" id="benefits">
+      <div class="container benefit-grid">
+        <article><span>◇</span><div><h2>ارسال سریع</h2><p>تحویل امن و سریع به سراسر ایران</p></div></article>
+        <article><span>↺</span><div><h2>بازگشت آسان</h2><p>۷ روز فرصت برای بازگرداندن کالا</p></div></article>
+        <article><span>✓</span><div><h2>خرید مطمئن</h2><p>تضمین اصالت و کیفیت محصولات</p></div></article>
+      </div>
+    </section>
+
+    <section class="shop container" id="products" aria-labelledby="products-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">برای هر سلیقه</p><h2 id="products-title">محصولات منتخب</h2></div>
+        <p id="result-count" aria-live="polite">در حال دریافت محصولات...</p>
+      </div>
+
+      <div class="toolbar">
+        <label class="search-field"><span aria-hidden="true">⌕</span><span class="visually-hidden">جست‌وجوی محصول</span><input id="search" type="search" placeholder="جست‌وجو بین محصولات..." autocomplete="off"></label>
+        <label class="select-field"><span class="visually-hidden">مرتب‌سازی</span><select id="sort"><option value="default">مرتب‌سازی پیش‌فرض</option><option value="price-asc">ارزان‌ترین</option><option value="price-desc">گران‌ترین</option><option value="rating">بالاترین امتیاز</option></select></label>
+      </div>
+      <div class="category-list" id="categories" aria-label="فیلتر دسته‌بندی"></div>
+
+      <div class="loading-grid" id="loading" aria-label="در حال بارگذاری محصولات">
+        <div></div><div></div><div></div><div></div>
+      </div>
+      <div class="error-state hidden" id="error" role="alert">
+        <span>!</span><h3>دریافت محصولات ممکن نشد</h3><p>اتصال اینترنت را بررسی کن و دوباره تلاش کن.</p><button id="retry" type="button">تلاش دوباره</button>
+      </div>
+      <div class="empty-state hidden" id="empty"><span>⌕</span><h3>محصولی پیدا نشد</h3><p>عبارت جست‌وجو یا فیلتر را تغییر بده.</p></div>
+      <div class="product-grid" id="product-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="newsletter container" id="newsletter">
+      <div><p class="eyebrow">خبرهای خوب در راه‌اند</p><h2>اول از همه باخبر شو!</h2><p>ایمیلت را ثبت کن تا از محصولات تازه و تخفیف‌های شاپینو باخبر شوی.</p></div>
+      <form id="newsletter-form" novalidate>
+        <label for="email" class="visually-hidden">ایمیل</label>
+        <div class="newsletter-input"><input id="email" name="email" type="email" placeholder="example@email.com" aria-describedby="email-error"><button type="submit">عضویت</button></div>
+        <small id="email-error" class="form-error" aria-live="polite"></small>
+      </form>
+    </section>
+  </main>
+
+  <footer><div class="container"><a class="brand" href="#"><span>شاپ</span>ینو<span class="brand-dot">.</span></a><p>ساخته‌شده با HTML، CSS و JavaScript</p><p>© ۲۰۲۶ شاپینو</p></div></footer>
+
+  <div class="drawer-overlay" id="drawer-overlay"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-labelledby="cart-title" aria-hidden="true">
+    <div class="cart-header"><div><p>خریدهای تو</p><h2 id="cart-title">سبد خرید</h2></div><button id="cart-close" type="button" aria-label="بستن سبد خرید">×</button></div>
+    <div class="cart-items" id="cart-items"></div>
+    <div class="cart-empty" id="cart-empty"><span>◇</span><h3>سبدت هنوز خالیه</h3><p>از بین محصولات، انتخابت را اضافه کن.</p></div>
+    <div class="cart-summary" id="cart-summary"><div><span>مبلغ کل</span><strong id="cart-total">۰ تومان</strong></div><button id="checkout" type="button">ادامه فرایند خرید</button></div>
+  </aside>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
