@@ -1,0 +1,106 @@
+"use strict";
+
+const API_URL = "https://dummyjson.com/products?limit=100";
+const CATEGORY_LABELS = { beauty: "زیبایی", fragrances: "عطر", furniture: "مبلمان", groceries: "مواد غذایی", "home-decoration": "دکوراسیون", "kitchen-accessories": "آشپزخانه", laptops: "لپ‌تاپ", "mens-shirts": "لباس مردانه", "mens-shoes": "کفش مردانه", "mobile-accessories": "لوازم موبایل", motorcycle: "موتورسیکلت", "skin-care": "مراقبت پوست", smartphones: "موبایل", sports: "ورزشی", sunglasses: "عینک", tablets: "تبلت", tops: "پوشاک", vehicle: "خودرو", "womens-bags": "کیف زنانه", "womens-dresses": "لباس زنانه", "womens-jewellery": "زیورآلات", "womens-shoes": "کفش زنانه", "womens-watches": "ساعت زنانه" };
+const $ = selector => document.querySelector(selector);
+const els = { grid: $("#product-grid"), loading: $("#loading"), error: $("#error"), empty: $("#empty"), search: $("#search"), sort: $("#sort"), categories: $("#categories"), resultCount: $("#result-count"), retry: $("#retry"), cartOpen: $("#cart-open"), cartClose: $("#cart-close"), drawer: $("#cart-drawer"), overlay: $("#drawer-overlay"), cartItems: $("#cart-items"), cartEmpty: $("#cart-empty"), cartSummary: $("#cart-summary"), cartTotal: $("#cart-total"), cartCount: $("#cart-count"), newsletter: $("#newsletter-form"), email: $("#email"), emailError: $("#email-error"), toast: $("#toast") };
+
+let products = [];
+let activeCategory = "all";
+let cart = loadCart();
+let toastTimer;
+
+function loadCart() {
+  try { return JSON.parse(localStorage.getItem("shopino-cart-v1")) || {}; }
+  catch { return {}; }
+}
+function saveCart() { localStorage.setItem("shopino-cart-v1", JSON.stringify(cart)); }
+function fa(value) { return Number(value).toLocaleString("fa-IR"); }
+function toman(price) { return `${fa(Math.round(price * 65000))} تومان`; }
+function categoryName(value) { return CATEGORY_LABELS[value] || value; }
+
+async function fetchProducts() {
+  setState("loading");
+  try {
+    const response = await fetch(API_URL);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    if (!Array.isArray(data.products)) throw new Error("Invalid response");
+    products = data.products;
+    renderCategories();
+    renderProducts();
+  } catch (error) {
+    console.error("Product request failed:", error);
+    setState("error");
+  }
+}
+
+function setState(state) {
+  els.loading.classList.toggle("hidden", state !== "loading");
+  els.error.classList.toggle("hidden", state !== "error");
+  els.grid.classList.toggle("hidden", state === "loading" || state === "error");
+  els.empty.classList.add("hidden");
+  if (state === "loading") els.resultCount.textContent = "در حال دریافت محصولات...";
+  if (state === "error") els.resultCount.textContent = "خطا در دریافت اطلاعات";
+}
+
+function renderCategories() {
+  const categories = [...new Set(products.map(product => product.category))];
+  els.categories.replaceChildren(makeCategoryButton("all", "همه محصولات"), ...categories.map(item => makeCategoryButton(item, categoryName(item))));
+}
+function makeCategoryButton(value, label) {
+  const button = document.createElement("button");
+  button.type = "button"; button.className = `category-button${value === activeCategory ? " active" : ""}`; button.dataset.category = value; button.textContent = label;
+  return button;
+}
+
+function visibleProducts() {
+  const query = els.search.value.trim().toLocaleLowerCase("fa-IR");
+  const list = products.filter(product => (activeCategory === "all" || product.category === activeCategory) && (!query || `${product.title} ${product.description} ${categoryName(product.category)}`.toLocaleLowerCase("fa-IR").includes(query)));
+  return list.sort((a, b) => els.sort.value === "price-asc" ? a.price - b.price : els.sort.value === "price-desc" ? b.price - a.price : els.sort.value === "rating" ? b.rating - a.rating : a.id - b.id);
+}
+
+function renderProducts() {
+  const visible = visibleProducts();
+  els.grid.replaceChildren(...visible.map(createProductCard));
+  els.empty.classList.toggle("hidden", visible.length > 0);
+  els.grid.classList.toggle("hidden", visible.length === 0);
+  els.resultCount.textContent = `${fa(visible.length)} محصول پیدا شد`;
+}
+
+function createProductCard(product) {
+  const article = document.createElement("article"); article.className = "product-card";
+  const oldPrice = product.price / (1 - product.discountPercentage / 100);
+  article.innerHTML = `<span class="discount">٪${fa(Math.round(product.discountPercentage))} تخفیف</span><div class="product-image"><img src="${product.thumbnail}" alt="${escapeHtml(product.title)}" loading="lazy"></div><div class="product-info"><span class="product-category">${categoryName(product.category)}</span><h3>${escapeHtml(product.title)}</h3><div class="rating" aria-label="امتیاز ${product.rating} از ۵">★ ${fa(product.rating)}</div><div class="product-bottom"><div class="price">${toman(product.price)}<small>${toman(oldPrice)}</small></div><button class="add-button" type="button" data-add="${product.id}" aria-label="افزودن ${escapeHtml(product.title)} به سبد">+</button></div></div>`;
+  return article;
+}
+function escapeHtml(value) { return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;"); }
+
+function addToCart(id) { cart[id] = (cart[id] || 0) + 1; saveCart(); renderCart(); showToast("محصول به سبد خرید اضافه شد."); }
+function changeQuantity(id, amount) { cart[id] = (cart[id] || 0) + amount; if (cart[id] <= 0) delete cart[id]; saveCart(); renderCart(); }
+function renderCart() {
+  const entries = Object.entries(cart).map(([id, quantity]) => ({ product: products.find(item => item.id === Number(id)), quantity })).filter(item => item.product);
+  els.cartItems.replaceChildren(...entries.map(({ product, quantity }) => {
+    const item = document.createElement("article"); item.className = "cart-item";
+    item.innerHTML = `<img src="${product.thumbnail}" alt=""><div><h3>${escapeHtml(product.title)}</h3><p>${toman(product.price)}</p></div><div class="quantity"><button type="button" data-quantity="-1" data-id="${product.id}" aria-label="کم کردن تعداد">−</button><span>${fa(quantity)}</span><button type="button" data-quantity="1" data-id="${product.id}" aria-label="زیاد کردن تعداد">+</button></div>`;
+    return item;
+  }));
+  const count = entries.reduce((sum, item) => sum + item.quantity, 0);
+  const total = entries.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  els.cartCount.textContent = fa(count); els.cartTotal.textContent = toman(total);
+  els.cartEmpty.classList.toggle("hidden", entries.length > 0); els.cartSummary.classList.toggle("hidden", entries.length === 0);
+}
+function toggleCart(open) { els.drawer.classList.toggle("open", open); els.overlay.classList.toggle("open", open); els.drawer.setAttribute("aria-hidden", String(!open)); document.body.style.overflow = open ? "hidden" : ""; if (open) els.cartClose.focus(); }
+function showToast(message) { clearTimeout(toastTimer); els.toast.textContent = message; els.toast.classList.add("show"); toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2600); }
+
+els.categories.addEventListener("click", event => { const button = event.target.closest("[data-category]"); if (!button) return; activeCategory = button.dataset.category; document.querySelectorAll(".category-button").forEach(item => item.classList.toggle("active", item === button)); renderProducts(); });
+els.grid.addEventListener("click", event => { const button = event.target.closest("[data-add]"); if (button) addToCart(Number(button.dataset.add)); });
+els.cartItems.addEventListener("click", event => { const button = event.target.closest("[data-quantity]"); if (button) changeQuantity(Number(button.dataset.id), Number(button.dataset.quantity)); });
+els.search.addEventListener("input", renderProducts); els.sort.addEventListener("change", renderProducts); els.retry.addEventListener("click", fetchProducts);
+els.cartOpen.addEventListener("click", () => toggleCart(true)); els.cartClose.addEventListener("click", () => toggleCart(false)); els.overlay.addEventListener("click", () => toggleCart(false));
+document.addEventListener("keydown", event => { if (event.key === "Escape") toggleCart(false); });
+$("#checkout").addEventListener("click", () => showToast("نسخه نمایشی است؛ پرداخت واقعی انجام نمی‌شود."));
+els.newsletter.addEventListener("submit", event => { event.preventDefault(); const value = els.email.value.trim(); const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value); els.emailError.textContent = valid ? "" : "لطفاً یک ایمیل معتبر وارد کن."; els.email.setAttribute("aria-invalid", String(!valid)); if (valid) { showToast("عضویتت با موفقیت ثبت شد."); els.newsletter.reset(); } else els.email.focus(); });
+
+renderCart();
+fetchProducts();
